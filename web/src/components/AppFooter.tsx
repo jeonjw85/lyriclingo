@@ -9,9 +9,9 @@ export function AppFooter(): ReactElement {
   const { t } = useI18n();
   return (
     <footer className="app-footer">
-      <span>
-        {t('footer.madeBy')} <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer">@jeonjw85</a>
-      </span>
+      <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer">
+        @jeonjw85
+      </a>
       <a href={REPO_URL} target="_blank" rel="noreferrer">
         {t('footer.repository')}
       </a>

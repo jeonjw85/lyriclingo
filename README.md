@@ -88,7 +88,7 @@ data/       SQLite 데이터 파일 (자동 생성, gitignore)
 
 [MIT License](LICENSE)
 
-## 만든 사람
+## 링크
 
 - GitHub: [@jeonjw85](https://github.com/jeonjw85)
 - 저장소: [jeonjw85/lyriclingo](https://github.com/jeonjw85/lyriclingo)

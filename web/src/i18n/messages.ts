@@ -122,7 +122,6 @@ export const ko = {
   'apiError.HTTP_ERROR': '요청에 실패했습니다.',
   'apiError.INTERNAL_ERROR': '서버 오류가 발생했습니다.',
 
-  'footer.madeBy': '만든 사람',
   'footer.repository': '저장소',
   'footer.sponsor': '후원',
 } as const;
@@ -243,7 +242,6 @@ export const en: Catalog = {
   'apiError.HTTP_ERROR': 'The request failed.',
   'apiError.INTERNAL_ERROR': 'A server error occurred.',
 
-  'footer.madeBy': 'Made by',
   'footer.repository': 'Repository',
   'footer.sponsor': 'Sponsor',
 };
@@ -361,7 +359,6 @@ export const es: Catalog = {
   'apiError.HTTP_ERROR': 'La solicitud falló.',
   'apiError.INTERNAL_ERROR': 'Ocurrió un error en el servidor.',
 
-  'footer.madeBy': 'Creado por',
   'footer.repository': 'Repositorio',
   'footer.sponsor': 'Apoyar',
 };
@@ -477,7 +474,6 @@ export const ja: Catalog = {
   'apiError.HTTP_ERROR': 'リクエストに失敗しました。',
   'apiError.INTERNAL_ERROR': 'サーバーエラーが発生しました。',
 
-  'footer.madeBy': '作成者',
   'footer.repository': 'リポジトリ',
   'footer.sponsor': 'スポンサー',
 };
