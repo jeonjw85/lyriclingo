@@ -39,17 +39,62 @@ pnpm start             # http://127.0.0.1:8787 (API와 빌드된 프론트를 �
 
 ## 환경 변수
 
-| 변수 | 필수 | 설명 |
-|---|---|---|
-| `LLM_PROVIDER` | 예 | `openai`, `gemini`, `anthropic` 중 하나 |
-| `LLM_MODEL` | 아니오 | 비우면 제공자별 기본 모델 사용 (`gpt-4o-mini`, `gemini-2.5-flash`, `claude-haiku-4-5`) |
-| `LLM_BASE_URL` | 아니오 | OpenAI 호환 게이트웨이의 base URL (예: `https://gateway.example/v1`). `LLM_PROVIDER=openai`일 때만 적용. `OPENAI_API_KEY`에 게이트웨이 키, `LLM_MODEL`에 게이트웨이가 요구하는 모델 ID를 넣으면 됨 |
-| `OPENAI_API_KEY` | 제공자에 따라 | `LLM_PROVIDER=openai`일 때 필요 |
-| `GEMINI_API_KEY` | 제공자에 따라 | `LLM_PROVIDER=gemini`일 때 필요 |
-| `ANTHROPIC_API_KEY` | 제공자에 따라 | `LLM_PROVIDER=anthropic`일 때 필요 |
-| `YTDLP_BIN` | 아니오 | yt-dlp 실행 파일 경로 (기본 `yt-dlp`) |
-| `PORT` | 아니오 | 서버 포트 (기본 `8787`) |
-| `DATABASE_PATH` | 아니오 | SQLite 파일 경로 (기본 `data/app.db`) |
+<table>
+  <thead>
+    <tr>
+      <th align="left">변수</th>
+      <th align="left" width="110">필수</th>
+      <th align="left">설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>LLM_PROVIDER</code></td>
+      <td width="110">예</td>
+      <td><code>openai</code>, <code>gemini</code>, <code>anthropic</code> 중 하나</td>
+    </tr>
+    <tr>
+      <td><code>LLM_MODEL</code></td>
+      <td width="110">아니오</td>
+      <td>비우면 제공자별 기본 모델 사용 (<code>gpt-4o-mini</code>, <code>gemini-2.5-flash</code>, <code>claude-haiku-4-5</code>)</td>
+    </tr>
+    <tr>
+      <td><code>LLM_BASE_URL</code></td>
+      <td width="110">아니오</td>
+      <td>OpenAI 호환 게이트웨이의 base URL (예: <code>https://gateway.example/v1</code>). <code>LLM_PROVIDER=openai</code>일 때만 적용. <code>OPENAI_API_KEY</code>에 게이트웨이 키, <code>LLM_MODEL</code>에 게이트웨이가 요구하는 모델 ID를 넣으면 됨</td>
+    </tr>
+    <tr>
+      <td><code>OPENAI_API_KEY</code></td>
+      <td width="110">제공자에 따라</td>
+      <td><code>LLM_PROVIDER=openai</code>일 때 필요</td>
+    </tr>
+    <tr>
+      <td><code>GEMINI_API_KEY</code></td>
+      <td width="110">제공자에 따라</td>
+      <td><code>LLM_PROVIDER=gemini</code>일 때 필요</td>
+    </tr>
+    <tr>
+      <td><code>ANTHROPIC_API_KEY</code></td>
+      <td width="110">제공자에 따라</td>
+      <td><code>LLM_PROVIDER=anthropic</code>일 때 필요</td>
+    </tr>
+    <tr>
+      <td><code>YTDLP_BIN</code></td>
+      <td width="110">아니오</td>
+      <td>yt-dlp 실행 파일 경로 (기본 <code>yt-dlp</code>)</td>
+    </tr>
+    <tr>
+      <td><code>PORT</code></td>
+      <td width="110">아니오</td>
+      <td>서버 포트 (기본 <code>8787</code>)</td>
+    </tr>
+    <tr>
+      <td><code>DATABASE_PATH</code></td>
+      <td width="110">아니오</td>
+      <td>SQLite 파일 경로 (기본 <code>data/app.db</code>)</td>
+    </tr>
+  </tbody>
+</table>
 
 LLM 키가 없어도 검색, 가사 조회, 재생, 단어장 목록은 동작하고 번역과 단어 설명만 꺼짐
 
