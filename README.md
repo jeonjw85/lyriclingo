@@ -39,17 +39,17 @@ pnpm start             # http://127.0.0.1:8787 (API와 빌드된 프론트를 �
 
 ## 환경 변수
 
-| 변수 | 설명 |
-|---|---|
-| `LLM_PROVIDER` | 필수. `openai`, `gemini`, `anthropic` 중 하나 |
-| `LLM_MODEL` | 선택. 비우면 제공자별 기본 모델 사용 (`gpt-4o-mini`, `gemini-2.5-flash`, `claude-haiku-4-5`) |
-| `LLM_BASE_URL` | 선택. OpenAI 호환 게이트웨이의 base URL (예: `https://gateway.example/v1`). `LLM_PROVIDER=openai`일 때만 적용. `OPENAI_API_KEY`에 게이트웨이 키, `LLM_MODEL`에 게이트웨이가 요구하는 모델 ID를 넣으면 됨 |
-| `OPENAI_API_KEY` | `LLM_PROVIDER=openai`일 때 필수 |
-| `GEMINI_API_KEY` | `LLM_PROVIDER=gemini`일 때 필수 |
-| `ANTHROPIC_API_KEY` | `LLM_PROVIDER=anthropic`일 때 필수 |
-| `YTDLP_BIN` | 선택. yt-dlp 실행 파일 경로 (기본 `yt-dlp`) |
-| `PORT` | 선택. 서버 포트 (기본 `8787`) |
-| `DATABASE_PATH` | 선택. SQLite 파일 경로 (기본 `data/app.db`) |
+| 변수 | 필수 | 설명 |
+|---|---|---|
+| `LLM_PROVIDER` | 예 | `openai`, `gemini`, `anthropic` 중 하나 |
+| `LLM_MODEL` | 아니오 | 비우면 제공자별 기본 모델 사용 (`gpt-4o-mini`, `gemini-2.5-flash`, `claude-haiku-4-5`) |
+| `LLM_BASE_URL` | 아니오 | OpenAI 호환 게이트웨이의 base URL (예: `https://gateway.example/v1`). `LLM_PROVIDER=openai`일 때만 적용. `OPENAI_API_KEY`에 게이트웨이 키, `LLM_MODEL`에 게이트웨이가 요구하는 모델 ID를 넣으면 됨 |
+| `OPENAI_API_KEY` | 제공자에 따라 | `LLM_PROVIDER=openai`일 때 필요 |
+| `GEMINI_API_KEY` | 제공자에 따라 | `LLM_PROVIDER=gemini`일 때 필요 |
+| `ANTHROPIC_API_KEY` | 제공자에 따라 | `LLM_PROVIDER=anthropic`일 때 필요 |
+| `YTDLP_BIN` | 아니오 | yt-dlp 실행 파일 경로 (기본 `yt-dlp`) |
+| `PORT` | 아니오 | 서버 포트 (기본 `8787`) |
+| `DATABASE_PATH` | 아니오 | SQLite 파일 경로 (기본 `data/app.db`) |
 
 LLM 키가 없어도 검색, 가사 조회, 재생, 단어장 목록은 동작하고 번역과 단어 설명만 꺼짐
 
