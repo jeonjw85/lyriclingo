@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import type { VocabItem } from '../../../shared/types';
+import { useI18n } from '../i18n';
 
 export interface ReviewSessionProps {
   queue: VocabItem[];
@@ -9,6 +10,7 @@ export interface ReviewSessionProps {
 }
 
 export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSessionProps): ReactElement {
+  const { t } = useI18n();
   const [cards, setCards] = useState<VocabItem[]>(queue);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -17,9 +19,9 @@ export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSes
   if (cards.length === 0) {
     return (
       <section className="card review-card">
-        <p className="review-done">오늘 복습을 마쳤습니다.</p>
+        <p className="review-done">{t('review.done')}</p>
         <button type="button" className="button primary" onClick={onExit}>
-          단어장으로 돌아가기
+          {t('review.backToVocab')}
         </button>
       </section>
     );
@@ -35,7 +37,7 @@ export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSes
     setError(null);
     const updated = await onAnswer(current, known);
     if (updated === null) {
-      setError('저장하지 못했습니다. 다시 시도해 주세요.');
+      setError(t('review.saveFailed'));
       setBusy(false);
       return;
     }
@@ -51,9 +53,9 @@ export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSes
   return (
     <section className="review-session">
       <div className="review-header">
-        <span className="muted">남은 카드 {cards.length}장</span>
+        <span className="muted">{t('review.remaining', { count: cards.length })}</span>
         <button type="button" className="button" onClick={onExit}>
-          복습 끝내기
+          {t('review.finish')}
         </button>
       </div>
 
@@ -71,11 +73,11 @@ export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSes
 
         {!revealed ? (
           <button type="button" className="button primary" onClick={() => setRevealed(true)}>
-            뜻 보기
+            {t('review.showMeaning')}
           </button>
         ) : (
           <div className="card-back">
-            <p className="card-meaning">{current.meaningKo || '뜻 없음'}</p>
+            <p className="card-meaning">{current.meaningKo || t('vocab.noMeaning')}</p>
             {current.explanationKo && <p>{current.explanationKo}</p>}
             {current.example && (
               <div className="word-example">
@@ -83,13 +85,13 @@ export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSes
                 {current.exampleKo && <p className="muted">{current.exampleKo}</p>}
               </div>
             )}
-            {source && <p className="muted card-source">출처: {source}</p>}
+            {source && <p className="muted card-source">{t('review.source', { source })}</p>}
             <div className="review-actions">
               <button type="button" className="button primary" disabled={busy} onClick={() => void answer(true)}>
-                알았어요
+                {t('review.known')}
               </button>
               <button type="button" className="button" disabled={busy} onClick={() => void answer(false)}>
-                몰라요
+                {t('review.unknown')}
               </button>
             </div>
           </div>

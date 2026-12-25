@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import type { Language, WordLookup } from '../../../shared/types';
 import { vocabIdentity } from '../../../shared/vocab';
-import { ApiError, api } from '../api';
+import { api } from '../api';
+import { useErrorMessage, useI18n } from '../i18n';
 
 export interface WordPanelProps {
   selection: { word: string; lineText: string } | null;
@@ -11,6 +12,9 @@ export interface WordPanelProps {
 }
 
 export function WordPanel({ selection, language, songId, onClose }: WordPanelProps): ReactElement | null {
+  const { t } = useI18n();
+  const errorMessage = useErrorMessage();
+
   const [lookup, setLookup] = useState<WordLookup | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +52,7 @@ export function WordPanel({ selection, language, songId, onClose }: WordPanelPro
         setSaved(alreadySaved);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : '단어 설명을 불러오지 못했습니다');
+        if (!cancelled) setError(errorMessage(err, 'word.lookupFailed'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -56,6 +60,8 @@ export function WordPanel({ selection, language, songId, onClose }: WordPanelPro
     return () => {
       cancelled = true;
     };
+    // errorMessage는 언어 변경 시에만 바뀌므로 조회 의존성에서 제외한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [word, lineText, language, reloadKey]);
 
   if (selection === null || word === null) return null;
@@ -67,40 +73,42 @@ export function WordPanel({ selection, language, songId, onClose }: WordPanelPro
     try {
       const res = await api.saveVocab({ ...lookup, language, songId, lineText });
       setSaved(true);
-      setSaveMessage(res.duplicate ? '이미 단어장에 있습니다' : '단어장에 저장했습니다');
+      setSaveMessage(t(res.duplicate ? 'word.duplicateMessage' : 'word.savedMessage'));
     } catch (err) {
-      setSaveMessage(err instanceof ApiError ? err.message : '단어장에 저장하지 못했습니다');
+      setSaveMessage(errorMessage(err, 'word.saveFailed'));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <aside className="word-panel card" aria-label="단어 정보">
+    <aside className="word-panel card" aria-label={t('word.ariaLabel')}>
       <div className="word-panel-header">
         <strong className="word-panel-word">{selection.word}</strong>
         <button type="button" className="button" onClick={onClose}>
-          닫기
+          {t('common.close')}
         </button>
       </div>
 
-      {loading && <p className="muted">찾는 중…</p>}
+      {loading && <p className="muted">{t('word.loading')}</p>}
 
       {error && (
         <div className="banner error" role="alert">
           {error}
           <button type="button" className="button retry-button" onClick={() => setReloadKey((k) => k + 1)}>
-            다시 시도
+            {t('common.retry')}
           </button>
         </div>
       )}
 
       {lookup && (
         <div className="word-panel-body">
-          {lookup.lemma && lookup.lemma !== lookup.word && <p className="word-meta">원형: {lookup.lemma}</p>}
-          {lookup.reading && <p className="word-meta">읽기: {lookup.reading}</p>}
+          {lookup.lemma && lookup.lemma !== lookup.word && (
+            <p className="word-meta">{t('word.lemma', { lemma: lookup.lemma })}</p>
+          )}
+          {lookup.reading && <p className="word-meta">{t('word.reading', { reading: lookup.reading })}</p>}
           {lookup.partOfSpeech && <span className="badge">{lookup.partOfSpeech}</span>}
-          <p className="word-meaning">{lookup.meaningKo || '뜻을 찾지 못했습니다'}</p>
+          <p className="word-meaning">{lookup.meaningKo || t('word.noMeaning')}</p>
           {lookup.explanationKo && <p className="word-explanation">{lookup.explanationKo}</p>}
           {lookup.example && (
             <div className="word-example">
@@ -115,7 +123,7 @@ export function WordPanel({ selection, language, songId, onClose }: WordPanelPro
               disabled={saving || saved}
               onClick={() => void handleSave()}
             >
-              {saved ? '저장됨' : saving ? '저장 중…' : '단어장에 저장'}
+              {saved ? t('word.saved') : saving ? t('word.saving') : t('word.save')}
             </button>
             {saveMessage && <span className="muted">{saveMessage}</span>}
           </div>

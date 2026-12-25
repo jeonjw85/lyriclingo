@@ -2,16 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { findActiveLine } from '../../../shared/activeLine';
 import { neighborSeek, retargetLoop, shouldLoopSeek, type LineSeekTarget } from '../../../shared/repeat';
-import {
-  LANGUAGE_LABELS,
-  type LyricAlternative,
-  type LyricLine,
-  type SongView,
-} from '../../../shared/types';
-import { ApiError, api } from '../api';
+import type { LyricAlternative, LyricLine, SongView } from '../../../shared/types';
+import { api } from '../api';
+import { LocaleSelect } from '../components/LocaleSelect';
 import { LyricsView } from '../components/LyricsView';
 import { WordPanel } from '../components/WordPanel';
 import { useYouTubePlayer } from '../hooks/useYouTubePlayer';
+import { useErrorMessage, useI18n } from '../i18n';
 import { formatTime } from '../lib/format';
 
 type LyricsBody = { raw: string } | { lrclibId: number };
@@ -30,6 +27,7 @@ function LyricsForm({
   error: string | null;
   onSave: (body: LyricsBody) => void;
 }) {
+  const { t } = useI18n();
   const [raw, setRaw] = useState('');
 
   return (
@@ -46,30 +44,30 @@ function LyricsForm({
               <span>
                 {alt.trackName} — {alt.artistName}
               </span>
-              {alt.synced && <span className="badge">싱크</span>}
+              {alt.synced && <span className="badge">{t('common.syncBadge')}</span>}
               <button
                 type="button"
                 className="button"
                 disabled={busy}
                 onClick={() => onSave({ lrclibId: alt.lrclibId })}
               >
-                이 가사 사용
+                {t('study.useThisLyrics')}
               </button>
             </li>
           ))}
         </ul>
       )}
       <label htmlFor="raw-lyrics-input" className="field-label">
-        가사 직접 입력 (일반 가사 또는 LRC)
+        {t('study.manualLyricsLabel')}
       </label>
       <textarea
         id="raw-lyrics-input"
         value={raw}
         onChange={(e) => setRaw(e.target.value)}
-        placeholder={'[00:12.34]가사 한 줄\n또는 일반 텍스트'}
+        placeholder={t('study.manualLyricsPlaceholder')}
       />
       <button type="button" className="button primary" disabled={busy || !raw.trim()} onClick={() => onSave({ raw })}>
-        가사 저장
+        {t('study.saveLyrics')}
       </button>
     </div>
   );
@@ -78,6 +76,8 @@ function LyricsForm({
 export function StudyPage() {
   const params = useParams();
   const songId = Number(params.id);
+  const { t } = useI18n();
+  const errorMessage = useErrorMessage();
 
   const [view, setView] = useState<SongView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -112,9 +112,9 @@ export function StudyPage() {
       setView(await api.getSong(songId));
       setSelection(null);
     } catch (err) {
-      setLoadError(err instanceof ApiError ? err.message : '곡을 불러오지 못했습니다');
+      setLoadError(errorMessage(err, 'study.loadFailed'));
     }
-  }, [songId]);
+  }, [songId, errorMessage]);
 
   const loadTranslations = useCallback(async () => {
     const req = ++translationReqRef.current;
@@ -127,16 +127,16 @@ export function StudyPage() {
       setTranslationError(null);
     } catch (err) {
       if (req !== translationReqRef.current) return;
-      setTranslationError(err instanceof ApiError ? err.message : '번역을 불러오지 못했습니다');
+      setTranslationError(errorMessage(err, 'study.translationLoadFailed'));
     } finally {
       if (req === translationReqRef.current) setTranslating(false);
     }
-  }, [songId]);
+  }, [songId, errorMessage]);
 
   useEffect(() => {
     if (!Number.isInteger(songId) || songId <= 0) {
       setView(null);
-      setLoadError('곡을 찾을 수 없습니다');
+      setLoadError(t('study.songNotFound'));
       return;
     }
     let cancelled = false;
@@ -149,11 +149,13 @@ export function StudyPage() {
         if (!cancelled) setView(v);
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(err instanceof ApiError ? err.message : '곡을 불러오지 못했습니다');
+        if (!cancelled) setLoadError(errorMessage(err, 'study.loadFailed'));
       });
     return () => {
       cancelled = true;
     };
+    // errorMessage/t는 언어가 바뀌어도 곡을 다시 불러오지 않도록 의존성에서 제외한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songId]);
 
   useEffect(() => {
@@ -228,17 +230,17 @@ export function StudyPage() {
       await api.putLyrics(songId, body);
       await refresh();
     } catch (err) {
-      setLyricsError(err instanceof ApiError ? err.message : '가사를 저장하지 못했습니다');
+      setLyricsError(errorMessage(err, 'study.lyricsSaveFailed'));
     } finally {
       setLyricsBusy(false);
     }
   }
 
   function seekToLine(index: number) {
-    const t = lines[index]?.t;
-    if (t === undefined) return;
+    const time = lines[index]?.t;
+    if (time === undefined) return;
     if (repeatOn) setLoopIndex(index);
-    controls.seek(t / 1000);
+    controls.seek(time / 1000);
   }
 
   function seekToTarget(target: LineSeekTarget) {
@@ -277,10 +279,10 @@ export function StudyPage() {
             <div className="banner error" role="alert">
               {loadError}
             </div>
-            <Link to="/">검색으로 돌아가기</Link>
+            <Link to="/">{t('common.backToSearchFull')}</Link>
           </>
         ) : (
-          <p className="muted">불러오는 중…</p>
+          <p className="muted">{t('common.loading')}</p>
         )}
       </main>
     );
@@ -296,16 +298,17 @@ export function StudyPage() {
       <header className="app-header study-header">
         <div className="study-title">
           <Link to="/" className="back-link">
-            ← 검색
+            {t('common.backToSearch')}
           </Link>
           <div>
             <h1>{song.title}</h1>
             <span className="muted">{song.channel}</span>
           </div>
-          <span className="badge">{LANGUAGE_LABELS[song.language]}</span>
+          <span className="badge">{t(`lang.${song.language}`)}</span>
         </div>
         <nav>
-          <Link to="/vocab">단어장</Link>
+          <Link to="/vocab">{t('common.vocab')}</Link>
+          <LocaleSelect />
         </nav>
       </header>
 
@@ -315,14 +318,14 @@ export function StudyPage() {
             <div ref={playerContainer} className="player-frame" />
             {player.errorCode !== null && (
               <div className="player-error" role="alert">
-                <p>이 영상은 사이트에서 재생할 수 없습니다. 다른 검색 결과를 선택하세요.</p>
-                <Link to="/">검색으로 돌아가기</Link>
+                <p>{t('study.embedError')}</p>
+                <Link to="/">{t('common.backToSearchFull')}</Link>
               </div>
             )}
           </div>
           <div className="player-controls">
             <button type="button" className="button primary" onClick={controls.toggle} disabled={!player.ready}>
-              {player.playing ? '일시정지' : '재생'}
+              {player.playing ? t('study.pause') : t('study.play')}
             </button>
             <button
               type="button"
@@ -330,7 +333,7 @@ export function StudyPage() {
               disabled={prevTarget === null}
               onClick={() => prevTarget !== null && seekToTarget(prevTarget)}
             >
-              이전 줄
+              {t('study.prevLine')}
             </button>
             <button
               type="button"
@@ -338,24 +341,21 @@ export function StudyPage() {
               disabled={nextTarget === null}
               onClick={() => nextTarget !== null && seekToTarget(nextTarget)}
             >
-              다음 줄
+              {t('study.nextLine')}
             </button>
             <button
               type="button"
               className="button"
               aria-pressed={repeatOn}
               disabled={!synced}
-              title={synced ? '현재 줄을 반복합니다' : '싱크 가사가 있을 때 사용할 수 있습니다'}
+              title={synced ? t('study.repeatTitleOn') : t('study.repeatTitleOff')}
               onClick={toggleRepeat}
             >
-              현재 줄 반복
+              {t('study.repeatLine')}
             </button>
             <label className="rate-control">
-              <span className="field-label">속도</span>
-              <select
-                value={rate}
-                onChange={(e) => setRate(Number(e.target.value))}
-              >
+              <span className="field-label">{t('study.speed')}</span>
+              <select value={rate} onChange={(e) => setRate(Number(e.target.value))}>
                 {PLAYBACK_RATES.map((r) => (
                   <option key={r} value={r}>
                     {r}x
@@ -376,11 +376,8 @@ export function StudyPage() {
         <section className="lyrics-panel">
           {lyrics === null ? (
             <div className="card lyrics-empty">
-              <h2>가사를 찾지 못했습니다</h2>
-              <p className="muted">
-                LRCLIB에서 가사를 찾지 못했거나 아직 불러오지 않았습니다. 가사를 직접 붙여넣거나 아래 후보를
-                선택하세요.
-              </p>
+              <h2>{t('study.noLyricsHeading')}</h2>
+              <p className="muted">{t('study.noLyricsBody')}</p>
               <LyricsForm alternatives={alternatives} busy={lyricsBusy} error={lyricsError} onSave={saveLyrics} />
             </div>
           ) : (
@@ -392,7 +389,7 @@ export function StudyPage() {
                   aria-pressed={hideTranslations}
                   onClick={() => setHideTranslations((v) => !v)}
                 >
-                  번역 숨기기
+                  {t('study.hideTranslations')}
                 </button>
                 <button
                   type="button"
@@ -403,15 +400,15 @@ export function StudyPage() {
                     setRevealedIndex(null);
                   }}
                 >
-                  가사 가리기 (블라인드 테스트)
+                  {t('study.blindToggle')}
                 </button>
               </div>
 
               {hasTranslationProblem && (
                 <div className="banner error" role="alert">
-                  {translationError ?? '일부 번역을 불러오지 못했습니다.'}
+                  {translationError ?? t('study.someTranslationsFailed')}
                   <button type="button" className="button retry-button" onClick={() => void loadTranslations()}>
-                    다시 시도
+                    {t('common.retry')}
                   </button>
                 </div>
               )}
@@ -429,7 +426,7 @@ export function StudyPage() {
                 onWordClick={(word, lineText) => setSelection({ word, lineText })}
               />
               <details className="card lyrics-options">
-                <summary>다른 가사 선택 / 직접 입력</summary>
+                <summary>{t('study.lyricsOptions')}</summary>
                 <LyricsForm alternatives={alternatives} busy={lyricsBusy} error={lyricsError} onSave={saveLyrics} />
               </details>
             </>

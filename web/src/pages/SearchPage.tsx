@@ -2,14 +2,15 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   LANGUAGES,
-  LANGUAGE_LABELS,
   isLanguage,
   type HealthInfo,
   type Language,
   type SearchResult,
   type Song,
 } from '../../../shared/types';
-import { ApiError, api } from '../api';
+import { api } from '../api';
+import { LocaleSelect } from '../components/LocaleSelect';
+import { useErrorMessage, useI18n } from '../i18n';
 import { formatTime } from '../lib/format';
 
 const LANGUAGE_STORAGE_KEY = 'learn-language:language';
@@ -21,6 +22,9 @@ function initialLanguage(): Language {
 
 export function SearchPage() {
   const navigate = useNavigate();
+  const { t } = useI18n();
+  const errorMessage = useErrorMessage();
+
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [language, setLanguage] = useState<Language>(initialLanguage);
@@ -54,7 +58,7 @@ export function SearchPage() {
       const r = await api.search(q);
       setResults(r.results);
     } catch (err) {
-      setSearchError(err instanceof ApiError ? err.message : '검색 중 오류가 발생했습니다');
+      setSearchError(errorMessage(err, 'search.errorSearch'));
     } finally {
       setSearching(false);
     }
@@ -74,7 +78,7 @@ export function SearchPage() {
       });
       navigate(`/songs/${view.song.id}`);
     } catch (err) {
-      setSearchError(err instanceof ApiError ? err.message : '곡을 여는 중 오류가 발생했습니다');
+      setSearchError(errorMessage(err, 'search.errorOpen'));
       setCreatingId(null);
     }
   }
@@ -84,47 +88,39 @@ export function SearchPage() {
       <header className="app-header">
         <h1>learn-language</h1>
         <nav>
-          <Link to="/vocab">단어장</Link>
+          <Link to="/vocab">{t('common.vocab')}</Link>
+          <LocaleSelect />
         </nav>
       </header>
 
-      <p className="lead">노래 제목이나 YouTube URL을 입력하면 가사로 언어를 학습할 수 있습니다.</p>
+      <p className="lead">{t('search.lead')}</p>
 
-      {health && !health.ytdlp && (
-        <div className="banner warn">
-          yt-dlp가 설치되어 있지 않습니다. 터미널에서 <code>brew install yt-dlp</code> 실행 후 서버를 다시
-          시작하세요. YouTube URL을 직접 붙여넣는 것은 지금도 가능합니다.
-        </div>
-      )}
-      {health && !health.llm.configured && (
-        <div className="banner warn">
-          LLM 키가 설정되지 않아 번역·단어 설명을 사용할 수 없습니다. <code>.env</code> 파일을 확인하세요.
-        </div>
-      )}
+      {health && !health.ytdlp && <div className="banner warn">{t('search.ytdlpMissing')}</div>}
+      {health && !health.llm.configured && <div className="banner warn">{t('search.llmMissing')}</div>}
 
       <form className="search-form card" onSubmit={handleSubmit}>
         <div className="field grow">
-          <label htmlFor="song-title">노래 제목 또는 YouTube URL</label>
+          <label htmlFor="song-title">{t('search.titleLabel')}</label>
           <input
             id="song-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="예: Despacito / https://youtu.be/..."
+            placeholder={t('search.titlePlaceholder')}
             autoComplete="off"
           />
         </div>
         <div className="field">
-          <label htmlFor="song-artist">아티스트 (선택)</label>
+          <label htmlFor="song-artist">{t('search.artistLabel')}</label>
           <input
             id="song-artist"
             value={artist}
             onChange={(e) => setArtist(e.target.value)}
-            placeholder="예: Luis Fonsi"
+            placeholder={t('search.artistPlaceholder')}
             autoComplete="off"
           />
         </div>
         <div className="field">
-          <label htmlFor="song-language">학습 언어</label>
+          <label htmlFor="song-language">{t('search.studyLanguage')}</label>
           <select
             id="song-language"
             value={language}
@@ -132,13 +128,13 @@ export function SearchPage() {
           >
             {LANGUAGES.map((lang) => (
               <option key={lang} value={lang}>
-                {LANGUAGE_LABELS[lang]}
+                {t(`lang.${lang}`)}
               </option>
             ))}
           </select>
         </div>
         <button type="submit" className="button primary" disabled={searching || !title.trim()}>
-          {searching ? '검색 중…' : '검색'}
+          {searching ? t('search.searching') : t('common.search')}
         </button>
       </form>
 
@@ -150,9 +146,9 @@ export function SearchPage() {
 
       {results !== null && (
         <section className="section">
-          <h2>검색 결과</h2>
+          <h2>{t('search.results')}</h2>
           {results.length === 0 ? (
-            <p className="muted">검색 결과가 없습니다.</p>
+            <p className="muted">{t('common.noResults')}</p>
           ) : (
             <ul className="result-list">
               {results.map((result) => (
@@ -171,14 +167,14 @@ export function SearchPage() {
                         disabled={creatingId !== null}
                         onClick={() => openSong(result)}
                       >
-                        {creatingId === result.videoId ? '여는 중…' : '학습하기'}
+                        {creatingId === result.videoId ? t('common.opening') : t('search.learn')}
                       </button>
                       <a
                         href={`https://www.youtube.com/watch?v=${result.videoId}`}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        YouTube에서 보기
+                        {t('search.watchOnYouTube')}
                       </a>
                     </div>
                   </div>
@@ -191,12 +187,12 @@ export function SearchPage() {
 
       {songs.length > 0 && (
         <section className="section">
-          <h2>최근 학습한 곡</h2>
+          <h2>{t('search.recent')}</h2>
           <ul className="recent-list">
             {songs.map((song) => (
               <li key={song.id}>
                 <Link to={`/songs/${song.id}`} className="recent-item card">
-                  <span className="badge">{LANGUAGE_LABELS[song.language]}</span>
+                  <span className="badge">{t(`lang.${song.language}`)}</span>
                   <span className="recent-title">{song.title}</span>
                   <span className="muted">{song.channel}</span>
                 </Link>

@@ -704,3 +704,8 @@ textarea:focus {
   outline-offset: 1px;
   opacity: 1;
 }
+
+.locale-select {
+  padding: 5px 8px;
+  font-size: 0.88rem;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { lineKey } from '../../../shared/hash';
 import type { Language, LyricLine } from '../../../shared/types';
+import { useI18n } from '../i18n';
 import { tokenizeLine } from '../lib/tokenize';
 
 export interface LyricsViewProps {
@@ -30,6 +31,7 @@ export function LyricsView({
   onLineClick,
   onWordClick,
 }: LyricsViewProps): ReactElement {
+  const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const [paused, setPaused] = useState(false);
@@ -120,7 +122,7 @@ export function LyricsView({
                 (translation !== undefined ? (
                   <p className="translation">{translation}</p>
                 ) : translating ? (
-                  <p className="translation placeholder">번역 중…</p>
+                  <p className="translation placeholder">{t('lyrics.translating')}</p>
                 ) : null)}
             </div>
           );
@@ -128,7 +130,7 @@ export function LyricsView({
       </div>
       {paused && activeIndex >= 0 && (
         <button type="button" className="button jump-active" onClick={jumpToActive}>
-          현재 줄로
+          {t('lyrics.jumpToActive')}
         </button>
       )}
     </div>
