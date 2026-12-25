@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+data/
+.env
+*.log
+.DS_Store
+.superpowers/
+# 내부 작업 문서(로컬에만 보관, 원격 저장소에 포함하지 않음)
+docs/superpowers/

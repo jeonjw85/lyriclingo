@@ -1,0 +1,64 @@
+import { describe, expect, it, vi } from 'vitest';
+import { LlmError } from '../../server/src/services/llm/types';
+import {
+  buildTranslationPrompt,
+  buildWordPrompt,
+  lookupWord,
+  parseTranslations,
+  parseWordLookup,
+  translateLines,
+} from '../../server/src/services/llmTasks';
+
+const fakeLlm = (respond: (system: string, user: string) => unknown) => {
+  const completeJson = vi.fn(async (system: string, user: string) => respond(system, user));
+  return { provider: 'openai' as const, model: 'fake', completeJson };
+};
+
+describe('translation task', () => {
+  it('builds a prompt carrying language label and JSON lines', () => {
+    const p = buildTranslationPrompt('es', ['Hola', 'Mundo']);
+    expect(JSON.parse(p.user)).toEqual({ language: '스페인어', lines: ['Hola', 'Mundo'] });
+    expect(p.system).toContain('translations');
+    expect(p.system).toContain('한국어');
+  });
+  it('validates the LLM response shape strictly', () => {
+    expect(parseTranslations({ translations: ['안녕', '세상'] }, 2)).toEqual(['안녕', '세상']);
+    expect(() => parseTranslations({ translations: ['하나'] }, 2)).toThrow(LlmError);
+    expect(() => parseTranslations({ translations: [1, 2] }, 2)).toThrow(LlmError);
+    expect(() => parseTranslations(['안녕'], 1)).toThrow(LlmError);
+  });
+  it('translates lines through the llm and skips empty input', async () => {
+    const llm = fakeLlm((_s, u) => ({ translations: JSON.parse(u).lines.map((l: string) => 'K:' + l) }));
+    await expect(translateLines(llm, 'ja', ['A', 'B'])).resolves.toEqual(['K:A', 'K:B']);
+    expect(llm.completeJson).toHaveBeenCalledTimes(1);
+    await expect(translateLines(llm, 'ja', [])).resolves.toEqual([]);
+    expect(llm.completeJson).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('word lookup task', () => {
+  const full = {
+    word: 'x', lemma: 'casa', reading: '', partOfSpeech: '명사', meaningKo: '집',
+    explanationKo: '설명', example: 'Mi casa.', exampleKo: '우리 집.', extra: 'ignored',
+  };
+  it('builds a prompt with word, line, language and schema keys', () => {
+    const p = buildWordPrompt('ja', '走る', '走り出す', 'Song');
+    expect(JSON.parse(p.user)).toEqual({ language: '일본어', word: '走る', line: '走り出す', song: 'Song' });
+    for (const key of ['lemma', 'reading', 'meaningKo', 'explanationKo', 'exampleKo']) expect(p.system).toContain(key);
+  });
+  it('normalizes fields and always keeps the clicked word', () => {
+    expect(parseWordLookup(full, 'Casas')).toEqual({
+      word: 'Casas', lemma: 'casa', reading: '', partOfSpeech: '명사', meaningKo: '집',
+      explanationKo: '설명', example: 'Mi casa.', exampleKo: '우리 집.',
+    });
+    expect(parseWordLookup({ meaningKo: ' 집 ' }, 'casa').lemma).toBe('');
+    expect(() => parseWordLookup({}, 'casa')).toThrow(LlmError);
+    expect(() => parseWordLookup('nope', 'casa')).toThrow(LlmError);
+  });
+  it('lookupWord goes through the llm client', async () => {
+    const llm = fakeLlm(() => full);
+    const res = await lookupWord(llm, { language: 'es', word: 'casa', lineText: 'Mi casa' });
+    expect(res.meaningKo).toBe('집');
+    expect(res.word).toBe('casa');
+  });
+});
