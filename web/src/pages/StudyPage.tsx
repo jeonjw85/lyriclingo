@@ -42,7 +42,7 @@ function LyricsForm({
           {alternatives.map((alt) => (
             <li key={alt.lrclibId}>
               <span>
-                {alt.trackName} — {alt.artistName}
+                {alt.trackName} - {alt.artistName}
               </span>
               {alt.synced && <span className="badge">{t('common.syncBadge')}</span>}
               <button

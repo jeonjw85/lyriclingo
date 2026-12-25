@@ -29,7 +29,7 @@ export function ReviewSession({ queue, songTitles, onAnswer, onExit }: ReviewSes
 
   const current = cards[0]!;
   const sourceSong = current.songId !== null ? songTitles?.[current.songId] : undefined;
-  const source = [sourceSong, current.lineText].filter(Boolean).join(' — ');
+  const source = [sourceSong, current.lineText].filter(Boolean).join(' - ');
 
   async function answer(known: boolean) {
     if (busy) return;

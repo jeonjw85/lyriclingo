@@ -38,5 +38,5 @@ const { port, hostname } = resolveServeOptions(process.env);
 
 serve({ fetch: app.fetch, port, hostname }, (info) => {
   const llmLabel = llmConfig ? `${llmConfig.provider}/${llmConfig.model}` : 'LLM 미설정';
-  console.log(`learn-language: http://${hostname}:${info.port} (${llmLabel})`);
+  console.log(`lyriclingo: http://${hostname}:${info.port} (${llmLabel})`);
 });

@@ -21,7 +21,7 @@ import {
 export { LOCALES, LOCALE_LABELS, localeToDateLocale } from './core';
 export type { Locale, MessageKey, TranslateFn } from './core';
 
-export const UI_LOCALE_STORAGE_KEY = 'learn-language:ui-locale';
+export const UI_LOCALE_STORAGE_KEY = 'lyriclingo:ui-locale';
 
 interface I18nContextValue {
   locale: Locale;

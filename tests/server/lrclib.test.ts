@@ -80,7 +80,7 @@ describe('createLrclibClient', () => {
     expect(url.origin + url.pathname).toBe('https://lrclib.net/api/search');
     expect(url.searchParams.get('track_name')).toBe('Despacito');
     expect(url.searchParams.get('artist_name')).toBe('Luis Fonsi');
-    expect((calls[0]!.init.headers as Record<string, string>)['User-Agent']).toContain('learn-language');
+    expect((calls[0]!.init.headers as Record<string, string>)['User-Agent']).toContain('lyriclingo');
     expect(res[0]!.id).toBe(1);
   });
   it('maps failures to LrclibError and 404 getById to null', async () => {

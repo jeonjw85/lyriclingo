@@ -38,7 +38,7 @@ describe('i18n messages', () => {
     expect(translate('ko', 'vocab.startReview', { count: 3 })).toBe('복습 시작 (3)');
     expect(translate('en', 'vocab.startReview', { count: 0 })).toBe('Start review (0)');
     expect(translate('ja', 'word.lemma', { lemma: 'mirar' })).toBe('原形：mirar');
-    expect(translate('es', 'review.source', { source: 'Song — line' })).toBe('Fuente: Song — line');
+    expect(translate('es', 'review.source', { source: 'Song - line' })).toBe('Fuente: Song - line');
     // 없는 변수는 그대로 둔다
     expect(translate('en', 'vocab.startReview', {})).toBe('Start review ({count})');
   });

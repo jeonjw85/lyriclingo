@@ -124,7 +124,7 @@ export function lyricsFromRecord(rec: LrclibRecord): { raw: string; synced: bool
   return null;
 }
 
-const USER_AGENT = 'learn-language/0.1.0 (personal language-learning app)';
+const USER_AGENT = 'lyriclingo/0.1.0 (personal language-learning app)';
 
 function parseRecord(raw: unknown): LrclibRecord {
   const r = (raw ?? {}) as Record<string, unknown>;

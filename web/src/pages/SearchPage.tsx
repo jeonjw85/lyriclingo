@@ -13,7 +13,7 @@ import { LocaleSelect } from '../components/LocaleSelect';
 import { useErrorMessage, useI18n } from '../i18n';
 import { formatTime } from '../lib/format';
 
-const LANGUAGE_STORAGE_KEY = 'learn-language:language';
+const LANGUAGE_STORAGE_KEY = 'lyriclingo:language';
 
 function initialLanguage(): Language {
   const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
@@ -86,7 +86,7 @@ export function SearchPage() {
   return (
     <main className="container">
       <header className="app-header">
-        <h1>learn-language</h1>
+        <h1>lyriclingo</h1>
         <nav>
           <Link to="/vocab">{t('common.vocab')}</Link>
           <LocaleSelect />

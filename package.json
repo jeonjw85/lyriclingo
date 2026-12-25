@@ -1,5 +1,6 @@
 {
-  "name": "learn-language",
+  "name": "lyriclingo",
+  "description": "Learn Spanish, English and Japanese through songs: synced lyrics, translations, word lookup and vocabulary review.",
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
