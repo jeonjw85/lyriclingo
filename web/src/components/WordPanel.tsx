@@ -12,7 +12,7 @@ export interface WordPanelProps {
 }
 
 export function WordPanel({ selection, language, songId, onClose }: WordPanelProps): ReactElement | null {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
 
   const [lookup, setLookup] = useState<WordLookup | null>(null);
@@ -35,7 +35,7 @@ export function WordPanel({ selection, language, songId, onClose }: WordPanelPro
     setSaveMessage(null);
     setLoading(true);
     api
-      .lookupWord({ language, word, lineText })
+      .lookupWord({ language, word, lineText, targetLanguage: locale })
       .then(async (res) => {
         if (cancelled) return;
         // 이미 단어장에 있는 단어인지 미리 확인해 첫 화면부터 "저장됨"으로 표시한다.
@@ -60,9 +60,9 @@ export function WordPanel({ selection, language, songId, onClose }: WordPanelPro
     return () => {
       cancelled = true;
     };
-    // errorMessage는 언어 변경 시에만 바뀌므로 조회 의존성에서 제외한다.
+    // errorMessage는 언어 변경 시에만 바뀌므로 조회 의존성에서 제외한다(locale 변경은 직접 포함).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [word, lineText, language, reloadKey]);
+  }, [word, lineText, language, reloadKey, locale]);
 
   if (selection === null || word === null) return null;
 

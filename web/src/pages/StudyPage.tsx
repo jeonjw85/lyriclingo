@@ -76,7 +76,7 @@ function LyricsForm({
 export function StudyPage() {
   const params = useParams();
   const songId = Number(params.id);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const errorMessage = useErrorMessage();
 
   const [view, setView] = useState<SongView | null>(null);
@@ -89,6 +89,7 @@ export function StudyPage() {
   const [translationErrors, setTranslationErrors] = useState(0);
   const [translationError, setTranslationError] = useState<string | null>(null);
   const translationReqRef = useRef(0);
+  const translationLocaleRef = useRef(locale);
 
   const [hideTranslations, setHideTranslations] = useState(false);
   const [blind, setBlind] = useState(false);
@@ -118,9 +119,16 @@ export function StudyPage() {
 
   const loadTranslations = useCallback(async () => {
     const req = ++translationReqRef.current;
+    // UI 언어가 바뀌면 이전 언어 번역을 지우고 새 대상 언어로 다시 불러온다.
+    if (translationLocaleRef.current !== locale) {
+      translationLocaleRef.current = locale;
+      setTranslations({});
+      setTranslationErrors(0);
+      setTranslationError(null);
+    }
     setTranslating(true);
     try {
-      const r = await api.translate(songId);
+      const r = await api.translate(songId, false, locale);
       if (req !== translationReqRef.current) return;
       setTranslations(r.translations);
       setTranslationErrors(r.errors);
@@ -131,7 +139,7 @@ export function StudyPage() {
     } finally {
       if (req === translationReqRef.current) setTranslating(false);
     }
-  }, [songId, errorMessage]);
+  }, [songId, errorMessage, locale]);
 
   useEffect(() => {
     if (!Number.isInteger(songId) || songId <= 0) {

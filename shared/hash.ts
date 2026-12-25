@@ -1,4 +1,4 @@
-import type { Language } from './types';
+import type { Language, TargetLanguage } from './types';
 
 export function normalizeLine(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -75,6 +75,19 @@ export function lineKey(text: string): string {
   return sha1Hex(normalizeLine(text));
 }
 
-export function wordCacheKey(language: Language, word: string, lineText: string): string {
-  return `${language}:${sha1Hex(word.trim().toLowerCase())}:${lineKey(lineText)}`;
+/** 번역 캐시 키. 기존 한국어 캐시와 호환되도록 ko는 접두사 없는 lineKey를 그대로 쓴다. */
+export function translationCacheKey(targetLanguage: TargetLanguage, lineText: string): string {
+  const key = lineKey(lineText);
+  return targetLanguage === 'ko' ? key : `${targetLanguage}:${key}`;
+}
+
+/** 단어 캐시 키. 대상 언어별로 캐시를 분리한다(ko는 기존 키 형식 유지). */
+export function wordCacheKey(
+  language: Language,
+  word: string,
+  lineText: string,
+  targetLanguage: TargetLanguage = 'ko',
+): string {
+  const base = `${language}:${sha1Hex(word.trim().toLowerCase())}:${lineKey(lineText)}`;
+  return targetLanguage === 'ko' ? base : `${targetLanguage}:${base}`;
 }

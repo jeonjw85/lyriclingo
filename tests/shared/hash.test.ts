@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { lineKey, normalizeLine, sha1Hex, wordCacheKey } from '../../shared/hash';
+import { lineKey, normalizeLine, sha1Hex, translationCacheKey, wordCacheKey } from '../../shared/hash';
 
 describe('normalizeLine', () => {
   it('trims, collapses whitespace and lowercases', () => {
@@ -40,5 +40,18 @@ describe('wordCacheKey', () => {
     expect(wordCacheKey('es', 'Hola', 'Hola mundo')).toBe(wordCacheKey('es', ' hola ', 'Hola mundo'));
     expect(wordCacheKey('es', 'hola', 'Hola mundo')).not.toBe(wordCacheKey('en', 'hola', 'Hola mundo'));
     expect(wordCacheKey('es', 'hola', 'Hola mundo')).not.toBe(wordCacheKey('es', 'hola', 'Hola amigo'));
+  });
+  it('separates caches by target language while keeping the Korean key format unchanged', () => {
+    expect(wordCacheKey('es', 'hola', 'Hola mundo')).toBe(wordCacheKey('es', 'hola', 'Hola mundo', 'ko'));
+    expect(wordCacheKey('es', 'hola', 'Hola mundo', 'en')).not.toBe(wordCacheKey('es', 'hola', 'Hola mundo', 'ko'));
+    expect(wordCacheKey('es', 'hola', 'Hola mundo', 'en')).not.toBe(wordCacheKey('es', 'hola', 'Hola mundo', 'ja'));
+  });
+});
+
+describe('translationCacheKey', () => {
+  it('keeps the bare line key for Korean and prefixes other target languages', () => {
+    expect(translationCacheKey('ko', 'Hola mundo')).toBe(lineKey('Hola mundo'));
+    expect(translationCacheKey('en', 'Hola mundo')).toBe(`en:${lineKey('Hola mundo')}`);
+    expect(translationCacheKey('es', 'Hola mundo')).not.toBe(translationCacheKey('ja', 'Hola mundo'));
   });
 });

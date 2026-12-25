@@ -9,12 +9,12 @@ A web app that loads a YouTube video and its lyrics from a song title, for study
 - **Song search**: find YouTube candidates by title and artist, or paste a YouTube URL directly
 - **Automatic lyrics**: look up synced lyrics (LRC) from the public [LRCLIB](https://lrclib.net) API and pick the best matching candidate. You can also switch to another candidate or paste lyrics yourself
 - **Synced playback**: highlight and auto-scroll the current lyric line, click a line to jump to that point
-- **Line-by-line translation**: show a Korean translation under each lyric line, hide it when needed
+- **Line-by-line translation**: show a translation in the selected UI language under each lyric line, hide it when needed
 - **Clickable word dictionary**: click a word to see its base form, reading, part of speech, meaning, context explanation and example sentence, and save it to your vocabulary
 - **Line repeat and speed**: repeat the current line, move to the previous or next line, playback speed from 0.5x to 1.25x
 - **Blind test**: hide lyrics and translations to test listening comprehension
 - **Vocabulary and review**: browse saved words by language and review them with spaced-repetition flashcards (1, 3, 7 and 14 days)
-- **UI language**: switch between 한국어, English, Español and 日本語 from the header. Detects the browser language and remembers your choice. Translation and word explanation content is currently generated in Korean
+- **UI language**: switch between 한국어, English, Español and 日本語 from the header. Detects the browser language and remembers your choice. Translations and word explanations are generated in the selected language
 
 ## Requirements
 

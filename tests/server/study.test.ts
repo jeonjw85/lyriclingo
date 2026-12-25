@@ -57,6 +57,37 @@ describe('POST /api/songs/:id/translations', () => {
     expect(JSON.parse(llm.completeJson.mock.calls[2]![1]).lines).toHaveLength(20);
   });
 
+  it('keeps translations per target language in separate caches and still returns bare line keys', async () => {
+    const llm = makeFakeLlm((_s, u) => {
+      const p = JSON.parse(u);
+      return { translations: p.lines.map((l: string) => `${p.targetLanguage}:${l}`) };
+    });
+    const { app, deps } = makeApp({ llm });
+    const song = seedSong(deps.store, [{ t: 0, text: 'Hola' }, { t: 1000, text: 'Mundo' }]);
+
+    const en = await (await sendJson(app, 'POST', `/api/songs/${song.id}/translations`, { targetLanguage: 'en' })).json();
+    expect(en).toEqual({
+      translations: { [lineKey('Hola')]: '영어:Hola', [lineKey('Mundo')]: '영어:Mundo' }, errors: 0,
+    });
+    const ja = await (await sendJson(app, 'POST', `/api/songs/${song.id}/translations`, { targetLanguage: 'ja' })).json();
+    expect(ja.translations[lineKey('Hola')]).toBe('일본어:Hola');
+    const ko = await (await sendJson(app, 'POST', `/api/songs/${song.id}/translations`, {})).json();
+    expect(ko.translations[lineKey('Hola')]).toBe('한국어:Hola');
+    expect(llm.completeJson).toHaveBeenCalledTimes(3);
+
+    const enAgain = await (await sendJson(app, 'POST', `/api/songs/${song.id}/translations`, { targetLanguage: 'en' })).json();
+    expect(enAgain.translations[lineKey('Hola')]).toBe('영어:Hola');
+    expect(llm.completeJson).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects an unsupported target language for translations', async () => {
+    const { app, deps } = makeApp({ llm: echoLlm() });
+    const song = seedSong(deps.store);
+    const res = await sendJson(app, 'POST', `/api/songs/${song.id}/translations`, { targetLanguage: 'fr' });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('maps missing song, missing lyrics and missing llm', async () => {
     const { app, deps } = makeApp();
     expect((await app.request('/api/songs/999/translations', { method: 'POST' })).status).toBe(404);
@@ -84,6 +115,36 @@ describe('POST /api/word', () => {
     await sendJson(app, 'POST', '/api/word', { language: 'es', word: 'hola', lineText: 'Otra linea' });
     expect(llm.completeJson).toHaveBeenCalledTimes(2);
   });
+  it('caches word lookups separately per target language', async () => {
+    const llm = makeFakeLlm((_s, u) => {
+      const p = JSON.parse(u);
+      return { ...lookup, word: p.word, meaningKo: `${p.targetLanguage}:${p.word}` };
+    });
+    const { app } = makeApp({ llm });
+    const request = async (targetLanguage?: string) => {
+      const res = await sendJson(app, 'POST', '/api/word', {
+        language: 'es', word: 'hola', lineText: 'Hola amigo', targetLanguage,
+      });
+      return res.json();
+    };
+
+    expect((await request('en')).meaningKo).toBe('영어:hola');
+    expect((await request('ja')).meaningKo).toBe('일본어:hola');
+    expect((await request()).meaningKo).toBe('한국어:hola');
+    expect(llm.completeJson).toHaveBeenCalledTimes(3);
+    expect((await request('en')).meaningKo).toBe('영어:hola');
+    expect(llm.completeJson).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects an unsupported target language on word lookup', async () => {
+    const { app } = makeApp({ llm: makeFakeLlm(() => lookup) });
+    const res = await sendJson(app, 'POST', '/api/word', {
+      language: 'es', word: 'hola', lineText: '', targetLanguage: 'fr',
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('validates input and maps llm failures', async () => {
     const { app } = makeApp({ llm: makeFakeLlm(() => { throw new LlmError('down'); }) });
     for (const bad of [

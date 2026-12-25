@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { lineKey, wordCacheKey } from '../../../shared/hash';
-import { isLanguage } from '../../../shared/types';
+import { lineKey, translationCacheKey, wordCacheKey } from '../../../shared/hash';
+import { isLanguage, isTargetLanguage } from '../../../shared/types';
 import { HttpError, isNonEmptyString, parseIdParam, readJson, readOptionalJson } from '../http';
 import type { AppDeps } from '../app';
 import { LlmError } from '../services/llm/types';
@@ -28,15 +28,21 @@ export function createStudyRoutes(deps: Pick<AppDeps, 'store' | 'llm' | 'now'>):
 
     const body = await readOptionalJson(c);
     const force = body.force === true;
+    const targetLanguage = body.targetLanguage === undefined ? 'ko' : body.targetLanguage;
+    if (!isTargetLanguage(targetLanguage)) {
+      throw new HttpError(400, 'VALIDATION_ERROR', '지원하지 않는 번역 언어입니다');
+    }
 
+    // 응답은 클라이언트가 쓰는 순수 lineKey 기준으로 주고, 저장 캐시만 대상 언어별로 분리한다.
     const unique = new Map<string, string>();
     for (const line of lyrics.lines) {
       const key = lineKey(line.text);
       if (!unique.has(key)) unique.set(key, line.text);
     }
     const allKeys = [...unique.keys()];
-    const cached = deps.store.getTranslations(allKeys);
-    const missing = force ? allKeys : allKeys.filter((key) => !(key in cached));
+    const cacheKeys = allKeys.map((key) => translationCacheKey(targetLanguage, unique.get(key)!));
+    const cachedEntries = deps.store.getTranslations(cacheKeys);
+    const missing = allKeys.filter((_, index) => force || cachedEntries[cacheKeys[index]!] === undefined);
 
     let errors = 0;
     for (let i = 0; i < missing.length; i += TRANSLATION_BATCH_SIZE) {
@@ -46,10 +52,11 @@ export function createStudyRoutes(deps: Pick<AppDeps, 'store' | 'llm' | 'now'>):
           llm,
           song.language,
           chunk.map((key) => unique.get(key)!),
+          targetLanguage,
         );
         const entries: Record<string, string> = {};
         chunk.forEach((key, index) => {
-          entries[key] = out[index]!;
+          entries[translationCacheKey(targetLanguage, unique.get(key)!)] = out[index]!;
         });
         deps.store.saveTranslations(entries, deps.now());
       } catch (err) {
@@ -61,12 +68,19 @@ export function createStudyRoutes(deps: Pick<AppDeps, 'store' | 'llm' | 'now'>):
       }
     }
 
-    return c.json({ translations: deps.store.getTranslations(allKeys), errors });
+    const finalEntries = deps.store.getTranslations(cacheKeys);
+    const translations: Record<string, string> = {};
+    allKeys.forEach((key, index) => {
+      const value = finalEntries[cacheKeys[index]!];
+      if (value !== undefined) translations[key] = value;
+    });
+
+    return c.json({ translations, errors });
   });
 
   routes.post('/word', async (c) => {
     const body = await readJson(c);
-    const { language, word, lineText } = body;
+    const { language, word, lineText, targetLanguage: rawTargetLanguage } = body;
 
     if (!isLanguage(language)) {
       throw new HttpError(400, 'VALIDATION_ERROR', '지원하지 않는 언어입니다');
@@ -81,6 +95,10 @@ export function createStudyRoutes(deps: Pick<AppDeps, 'store' | 'llm' | 'now'>):
     if (line.length > 2000) {
       throw new HttpError(400, 'VALIDATION_ERROR', '가사 줄이 너무 깁니다');
     }
+    const targetLanguage = rawTargetLanguage === undefined ? 'ko' : rawTargetLanguage;
+    if (!isTargetLanguage(targetLanguage)) {
+      throw new HttpError(400, 'VALIDATION_ERROR', '지원하지 않는 번역 언어입니다');
+    }
 
     const llm = deps.llm;
     if (!llm) {
@@ -88,12 +106,12 @@ export function createStudyRoutes(deps: Pick<AppDeps, 'store' | 'llm' | 'now'>):
     }
 
     const trimmedWord = word.trim();
-    const key = wordCacheKey(language, trimmedWord, line);
+    const key = wordCacheKey(language, trimmedWord, line, targetLanguage);
     const cached = deps.store.getWordLookup(key);
     if (cached) return c.json(cached);
 
     try {
-      const result = await lookupWord(llm, { language, word: trimmedWord, lineText: line });
+      const result = await lookupWord(llm, { language, word: trimmedWord, lineText: line, targetLanguage });
       deps.store.saveWordLookup(key, result, deps.now());
       return c.json(result);
     } catch (err) {

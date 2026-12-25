@@ -6,6 +6,7 @@ import type {
   SearchResult,
   Song,
   SongView,
+  TargetLanguage,
   VocabItem,
   WordLookup,
 } from '../../shared/types';
@@ -76,13 +77,13 @@ export const api = {
   putLyrics: (id: number, body: { raw: string } | { lrclibId: number }) =>
     request<{ lyrics: LyricsSet }>(`/api/songs/${id}/lyrics`, jsonInit('PUT', body)),
 
-  translate: (id: number, force = false) =>
+  translate: (id: number, force = false, targetLanguage: TargetLanguage = 'ko') =>
     request<{ translations: Record<string, string>; errors: number }>(
       `/api/songs/${id}/translations`,
-      jsonInit('POST', { force }),
+      jsonInit('POST', { force, targetLanguage }),
     ),
 
-  lookupWord: (input: { language: Language; word: string; lineText: string }) =>
+  lookupWord: (input: { language: Language; word: string; lineText: string; targetLanguage?: TargetLanguage }) =>
     request<WordLookup>('/api/word', jsonInit('POST', input)),
 
   listVocab: (language?: Language) =>

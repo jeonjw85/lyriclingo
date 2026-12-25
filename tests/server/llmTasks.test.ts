@@ -17,9 +17,22 @@ const fakeLlm = (respond: (system: string, user: string) => unknown) => {
 describe('translation task', () => {
   it('builds a prompt carrying language label and JSON lines', () => {
     const p = buildTranslationPrompt('es', ['Hola', 'Mundo']);
-    expect(JSON.parse(p.user)).toEqual({ language: '스페인어', lines: ['Hola', 'Mundo'] });
+    expect(JSON.parse(p.user)).toEqual({ language: '스페인어', targetLanguage: '한국어', lines: ['Hola', 'Mundo'] });
     expect(p.system).toContain('translations');
-    expect(p.system).toContain('한국어');
+    expect(p.system).toContain('한국어로');
+  });
+
+  it('translates into the requested target language', () => {
+    const p = buildTranslationPrompt('es', ['Hola'], 'en');
+    expect(JSON.parse(p.user).targetLanguage).toBe('영어');
+    expect(p.system).toContain('영어로');
+    expect(p.system).not.toContain('한국어로');
+
+    const llm = fakeLlm((_s, u) => {
+      const payload = JSON.parse(u);
+      return { translations: payload.lines.map((l: string) => `${payload.targetLanguage}:${l}`) };
+    });
+    return expect(translateLines(llm, 'ja', ['A'], 'es')).resolves.toEqual(['스페인어:A']);
   });
   it('validates the LLM response shape strictly', () => {
     expect(parseTranslations({ translations: ['안녕', '세상'] }, 2)).toEqual(['안녕', '세상']);
@@ -43,8 +56,24 @@ describe('word lookup task', () => {
   };
   it('builds a prompt with word, line, language and schema keys', () => {
     const p = buildWordPrompt('ja', '走る', '走り出す', 'Song');
-    expect(JSON.parse(p.user)).toEqual({ language: '일본어', word: '走る', line: '走り出す', song: 'Song' });
+    expect(JSON.parse(p.user)).toEqual({
+      language: '일본어', targetLanguage: '한국어', word: '走る', line: '走り出す', song: 'Song',
+    });
+    expect(p.system).toContain('한국어 사용자를 위한');
+    expect(p.system).toContain('품사(한국어로 표기)');
     for (const key of ['lemma', 'reading', 'meaningKo', 'explanationKo', 'exampleKo']) expect(p.system).toContain(key);
+  });
+
+  it('writes word explanations for the requested target language', async () => {
+    const p = buildWordPrompt('ja', '夢', '夢ならば', '', 'en');
+    expect(JSON.parse(p.user).targetLanguage).toBe('영어');
+    expect(p.system).toContain('영어 사용자를 위한');
+    expect(p.system).not.toContain('한국어 사용자를 위한');
+    expect(p.system).toContain('품사(영어로 표기)');
+
+    const llm = fakeLlm((_s, u) => ({ ...full, meaningKo: `${JSON.parse(u).targetLanguage}:dream` }));
+    const res = await lookupWord(llm, { language: 'ja', word: '夢', lineText: '夢ならば', targetLanguage: 'en' });
+    expect(res.meaningKo).toBe('영어:dream');
   });
   it('normalizes fields and always keeps the clicked word', () => {
     expect(parseWordLookup(full, 'Casas')).toEqual({

@@ -12,6 +12,22 @@ export function isLanguage(v: unknown): v is Language {
   return typeof v === 'string' && (LANGUAGES as readonly string[]).includes(v);
 }
 
+/** 번역·단어 설명을 생성할 대상 언어. UI 언어와 같은 집합을 쓴다. */
+export const TARGET_LANGUAGES = ['ko', 'en', 'es', 'ja'] as const;
+
+export type TargetLanguage = (typeof TARGET_LANGUAGES)[number];
+
+export const TARGET_LANGUAGE_LABELS: Record<TargetLanguage, string> = {
+  ko: '한국어',
+  en: '영어',
+  es: '스페인어',
+  ja: '일본어',
+};
+
+export function isTargetLanguage(v: unknown): v is TargetLanguage {
+  return typeof v === 'string' && (TARGET_LANGUAGES as readonly string[]).includes(v);
+}
+
 export interface LyricLine {
   t?: number;
   text: string;

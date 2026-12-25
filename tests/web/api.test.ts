@@ -35,4 +35,15 @@ describe('api client', () => {
     expect((init!.headers as Record<string, string>)['content-type']).toBe('application/json');
     expect(JSON.parse(String(init!.body))).toEqual({ language: 'es', word: 'hola', lineText: 'Hola amigo' });
   });
+  it('sends the target language with translation and word lookup requests', async () => {
+    const fetchMock = mockFetch({});
+    vi.stubGlobal('fetch', fetchMock);
+    await api.translate(5, false, 'en');
+    expect(String(fetchMock.mock.calls[0]![0])).toBe('/api/songs/5/translations');
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body))).toEqual({ force: false, targetLanguage: 'en' });
+    await api.lookupWord({ language: 'ja', word: '夢', lineText: '夢ならば', targetLanguage: 'ja' });
+    expect(JSON.parse(String(fetchMock.mock.calls[1]![1]!.body))).toEqual({
+      language: 'ja', word: '夢', lineText: '夢ならば', targetLanguage: 'ja',
+    });
+  });
 });
