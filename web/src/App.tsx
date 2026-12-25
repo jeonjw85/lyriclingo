@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppFooter } from './components/AppFooter';
 import { I18nProvider } from './i18n';
 import { SearchPage } from './pages/SearchPage';
 import { StudyPage } from './pages/StudyPage';
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="/vocab" element={<VocabPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <AppFooter />
       </BrowserRouter>
     </I18nProvider>
   );

@@ -709,3 +709,23 @@ textarea:focus {
   padding: 5px 8px;
   font-size: 0.88rem;
 }
+
+.app-footer {
+  max-width: 1120px;
+  margin: 24px auto 0;
+  padding: 16px 20px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.app-footer a {
+  color: var(--muted);
+}
+
+.app-footer a:hover {
+  color: var(--accent);
+}

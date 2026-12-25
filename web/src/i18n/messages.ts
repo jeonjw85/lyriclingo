@@ -121,6 +121,10 @@ export const ko = {
   'apiError.NETWORK_ERROR': '서버에 연결할 수 없습니다.',
   'apiError.HTTP_ERROR': '요청에 실패했습니다.',
   'apiError.INTERNAL_ERROR': '서버 오류가 발생했습니다.',
+
+  'footer.madeBy': '만든 사람',
+  'footer.repository': '저장소',
+  'footer.sponsor': '후원',
 } as const;
 
 export type MessageKey = keyof typeof ko;
@@ -238,6 +242,10 @@ export const en: Catalog = {
   'apiError.NETWORK_ERROR': 'Cannot connect to the server.',
   'apiError.HTTP_ERROR': 'The request failed.',
   'apiError.INTERNAL_ERROR': 'A server error occurred.',
+
+  'footer.madeBy': 'Made by',
+  'footer.repository': 'Repository',
+  'footer.sponsor': 'Sponsor',
 };
 
 export const es: Catalog = {
@@ -352,6 +360,10 @@ export const es: Catalog = {
   'apiError.NETWORK_ERROR': 'No se puede conectar con el servidor.',
   'apiError.HTTP_ERROR': 'La solicitud falló.',
   'apiError.INTERNAL_ERROR': 'Ocurrió un error en el servidor.',
+
+  'footer.madeBy': 'Creado por',
+  'footer.repository': 'Repositorio',
+  'footer.sponsor': 'Apoyar',
 };
 
 export const ja: Catalog = {
@@ -464,6 +476,10 @@ export const ja: Catalog = {
   'apiError.NETWORK_ERROR': 'サーバーに接続できません。',
   'apiError.HTTP_ERROR': 'リクエストに失敗しました。',
   'apiError.INTERNAL_ERROR': 'サーバーエラーが発生しました。',
+
+  'footer.madeBy': '作成者',
+  'footer.repository': 'リポジトリ',
+  'footer.sponsor': 'スポンサー',
 };
 
 export const messages: Record<Locale, Catalog> = { ko, en, es, ja };
